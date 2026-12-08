@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "probe-planner"
-version = "0.3.2"
+version = "0.3.3"
 description = "Atlaxis: atlas-based electrophysiology probe planning"
 readme = "README.md"
 license = "GPL-3.0-only"
@@ -17,7 +17,7 @@ dependencies = [
   "pyvista>=0.44,<0.47",
   "vtk>=9.3,<9.6",
   "pyvistaqt>=0.11,<0.12",
-  "brainglobe-atlasapi==3.0.3",
+  "brainglobe-atlasapi==3.1.0",
   "tifffile>=2023.7.10",
   "neurocarto==0.2.2",
 ]

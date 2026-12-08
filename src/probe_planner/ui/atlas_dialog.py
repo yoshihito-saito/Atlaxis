@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from probe_planner.atlas.catalogue import S3_VERSIONS, local_atlases, supported_version
+from probe_planner.atlas.catalogue import S3_VERSIONS, local_atlases, preferred_version, supported_version
 
 
 class AtlasDialog(QDialog):
@@ -51,7 +51,8 @@ class AtlasDialog(QDialog):
         self.table.currentItemChanged.connect(self.selection_changed)
         self.table.itemDoubleClicked.connect(lambda *_: self.accept())
         self.search.textChanged.connect(self.filter_atlases)
-        self.populate((current, current_version or self.versions.get(current)))
+        supported_local = {pair for pair in self.downloaded if supported_version(*pair)}
+        self.populate((current, current_version or preferred_version(root, current, supported_local)))
 
         # Qt owns the request lifetime; closing the dialog does not leave a
         # running QThread, and no network work blocks the GUI thread.

@@ -24,7 +24,7 @@ If using a repository-local uv installation, run `.tools/bin/uv run atlaxis`.
 macOS Apple Silicon and Windows x64 are the intended desktop platforms.
 Source runs use the same first-launch data-folder dialog as packaged apps.
 Atlas volumes download on demand and are not part of the environment install.
-BrainGlobe 3.0.3 reads the official S3 distribution; Atlaxis adapts its selected
+BrainGlobe 3.1.0 reads the official S3 distribution; Atlaxis adapts its selected
 OME-Zarr level to unresampled, disk-backed TIFFs and its decoded meshes to OBJ.
 The level's physical translation is subtracted from meshes and Bregma together,
 so the application's atlas coordinates remain relative to the first voxel.

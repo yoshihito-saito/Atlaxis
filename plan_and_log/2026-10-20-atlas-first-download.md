@@ -247,3 +247,47 @@ Outcome:
 - This resolves the reported Windows startup failure. Full packaged atlas
   loading, macOS interactive operation and anatomical accuracy remain outside
   this follow-up's validation scope.
+
+## 2026-12-08 BrainGlobe reader update
+
+Goal: update only atlas acquisition and selection for BrainGlobe Atlas API
+3.1.0. Keep versioned plans, calibrated grids and coordinate transforms intact.
+
+1. Pin the published reader and its official BrainGlobe remote.
+2. Prefer a locally prepared version when no exact version was requested.
+3. Make the reader's download progress safe in a window without a console.
+4. Review the integration diff and check the reported first-download path.
+
+Outcome: only the BrainGlobe distribution changed in the lockfile. The chooser
+and unversioned loader prefer a prepared local grid. Explicit versions and
+saved-plan calibration still use the original paths. The desktop entry point
+disables tqdm terminal progress when standard error is absent.
+
+One scoped source-environment check used the official 3.1.0 wheel, an empty
+temporary data directory, no stderr and the desktop progress setting. The
+reader downloaded Waxholm v3.0 metadata from S3 and opened the 1024 x 512 x
+512 ASR grid at 39 um on each axis (exit 0). This exercised metadata acquisition,
+not volume or mesh loading. Reviewed the task diff. No installer build,
+packaged GUI run, full-volume download or test suite was run.
+
+### Local Windows update
+
+1. Assign patch version 0.3.3 and build the locked Windows x64 bundle.
+2. Package with the existing per-user installer and upgrade the installed app.
+3. Check installed versions, launch the updated executable and exercise Load atlas.
+
+Built with Python 3.12.12, PyInstaller 6.22.3 and portable Inno Setup 6.7.4.
+The installer exited 0, registered Atlaxis 0.3.3 and installed BrainGlobe
+3.1.0. The installed executable matched the build by SHA-256. The installed
+GUI selected the local Waxholm rat v1.2 by default. After Load it displayed
+“Loaded · 39 × 39 × 39 µm voxels”. Left the loaded window open.
+Installer: `dist/release-v0.3.3/Atlaxis-Windows-x64-Setup.exe`. Local build
+and install only. A full first download in the packaged GUI was not exercised.
+
+### Publish v0.3.3
+
+1. Push the reviewed changes and annotated v0.3.3 tag to origin/main and origin.
+2. Build both desktop installers from the tag. Use the listed macOS 15 arm64
+   runner because macOS 14 is no longer in the hosted runner inventory.
+3. Verify the build artifacts and tagged source, then publish the three assets
+   as the latest stable release.

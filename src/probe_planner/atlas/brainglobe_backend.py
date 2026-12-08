@@ -1,12 +1,11 @@
 from dataclasses import dataclass, field
-import hashlib
 import json
 from pathlib import Path
 
 import numpy as np
 import tifffile
 
-from .catalogue import S3_VERSIONS, local_atlases
+from .catalogue import local_atlases, preferred_version, volume_cache
 
 
 @dataclass
@@ -157,13 +156,12 @@ def _s3_image(native, cache, kind, report):
 
 
 def _s3_atlas(root, name, version, report):
-    from brainglobe_atlasapi import BrainGlobeAtlas
+    from brainglobe_atlasapi import BrainGlobeAtlas, descriptors
 
     native = BrainGlobeAtlas(name, version=version, brainglobe_dir=root,
-                             check_latest=False, dask=True)
+                             check_latest=False, dask=True, remote=descriptors.DEFAULT_REMOTE)
     manifest = json.dumps(native.metadata, sort_keys=True).encode("utf-8")
-    digest = hashlib.sha256(manifest).hexdigest()[:16]
-    cache = root / "probe_planner_cache" / "atlases" / f"{name}_v{version}-v1-{digest}"
+    cache = volume_cache(root, name, version, manifest)
     cache.mkdir(parents=True, exist_ok=True)
     annotation_origin = _s3_image(native, cache, "annotation", report)
     reference_origin = _s3_image(native, cache, "reference", report)
@@ -184,9 +182,7 @@ def load_atlas(name: str, version: str | None = None, progress=None) -> AtlasMod
     report = progress or (lambda message: None)
     root = config.get_brainglobe_dir()
     if version is None:
-        installed = [value for atlas_name, value in local_atlases(root) if atlas_name == name]
-        version = (max(installed, key=lambda value: tuple(map(int, value.split("."))))
-                   if installed else S3_VERSIONS.get(name))
+        version = preferred_version(root, name, local_atlases(root))
     if version is None:
         raise ValueError(f"Specify an atlas version for {name}.")
     version = version.replace("_", ".")

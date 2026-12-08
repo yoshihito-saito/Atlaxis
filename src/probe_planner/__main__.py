@@ -8,6 +8,9 @@ import probe_planner
 def main():
     from multiprocessing import freeze_support
     freeze_support()
+    # BrainGlobe uses terminal progress bars even in a windowed desktop build.
+    if sys.stderr is None:
+        os.environ["TQDM_DISABLE"] = "1"
     os.environ["QT_API"] = "pyside6"
     from PySide6.QtGui import QIcon
     from PySide6.QtWidgets import QApplication
