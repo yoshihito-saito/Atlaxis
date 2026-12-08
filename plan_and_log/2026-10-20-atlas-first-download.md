@@ -291,3 +291,10 @@ and install only. A full first download in the packaged GUI was not exercised.
    runner because macOS 14 is no longer in the hosted runner inventory.
 3. Verify the build artifacts and tagged source, then publish the three assets
    as the latest stable release.
+
+Pushed release commit `57f32194f88df59b590048531efd2c1c0ff5ec52` to main
+and tagged it v0.3.3. Both jobs in [desktop build 48114183940](https://github.com/yoshihito-saito/Atlaxis/actions/runs/48114183940)
+succeeded. Both artifact digests and source ZIP commit/version metadata were
+verified. The three uploaded assets matched the prepared sizes and SHA-256
+digests. GitHub confirmed [v0.3.3](https://github.com/yoshihito-saito/Atlaxis/releases/tag/v0.3.3)
+as Latest. The interactive Windows check above used the local build.
