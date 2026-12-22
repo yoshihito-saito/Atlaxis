@@ -29,6 +29,7 @@ datas = [
     (str(root / "probes"), "probe_planner/data/probes"),
     (str(root / "src/probe_planner/data/README.md"), "probe_planner/data"),
     (str(root / "src/probe_planner/data/skulls"), "probe_planner/data/skulls"),
+    (str(root / "src/probe_planner/data/hardware"), "probe_planner/data/hardware"),
     (str(root / "logo/Atlaxis.png"), "probe_planner/data"),
 ]
 datas += collect_data_files("brainglobe_atlasapi")

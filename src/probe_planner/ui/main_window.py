@@ -52,6 +52,7 @@ from .probe_summary import ProbeSummary
 from .probe_selection import ProbeSelector, FavoriteProbesDialog
 from .skull_dialog import SkullDialog, CraniotomyDialog
 from .drive_dialog import DriveDialog
+from .hardware_dialog import HardwareDialog
 from probe_planner.implant.drive import MODELS, updated_mount_pose
 from probe_planner.probes.mounting import is_acute_package, with_package_base
 from .style import STYLE, question, probe_visibility_icon
@@ -118,6 +119,7 @@ class MainWindow(QMainWindow):
         self.setStyleSheet(STYLE)
         self.atlas = self.frame = None
         self.skull = None
+        self.hardware = []
         self.reference_skull = None
         self._skull_mesh_key = self._skull_mesh = self._skull_mesh_source = None
         self.probes = []
@@ -164,6 +166,7 @@ class MainWindow(QMainWindow):
 
         settings_menu = self.menuBar().addMenu("Settings")
         self.skull_action = settings_menu.addAction("Skull…", self.edit_skull)
+        self.hardware_action = settings_menu.addAction("Implant hardware…", self.edit_hardware)
         settings_menu.addAction("Use atlas alignment preset", self.use_atlas_alignment_preset)
         self.storage_action = settings_menu.addAction("Data folder…", self.configure_data_folders)
         settings_menu.addAction("Open data folder", lambda: self.open_data_folder(False))
@@ -410,7 +413,7 @@ class MainWindow(QMainWindow):
 
     @staticmethod
     def _copy_history_state(state):
-        probes, frame, skull, selected, pending, calibration = state
+        probes, frame, skull, selected, pending, calibration, hardware = state
         copies = []
         for probe in probes:
             saved = copy(probe)
@@ -423,16 +426,16 @@ class MainWindow(QMainWindow):
             saved_skull.openings = deepcopy(skull.openings)
             saved_skull.landmarks_mm = deepcopy(skull.landmarks_mm)
             saved_skull.reference_info = deepcopy(skull.reference_info)
-        return copies, deepcopy(frame), saved_skull, selected, set(pending), calibration
+        return copies, deepcopy(frame), saved_skull, selected, set(pending), calibration, list(hardware)
 
     def _history_state(self):
         return self._copy_history_state((self.probes, self.frame, self.skull,
                                          self.current_probe_id, self.surface_pending_probes,
-                                         self.calibration_source))
+                                         self.calibration_source, self.hardware))
 
     @staticmethod
     def _history_key(state):
-        probes, frame, skull, selected, pending, calibration = state
+        probes, frame, skull, selected, pending, calibration, hardware = state
         probe_key = tuple((probe.id, id(probe.geometry), asdict(probe.channel_map),
                            astuple(probe.pose), probe.selected_shank_id,
                            asdict(probe.drive) if probe.drive else None, probe.visible)
@@ -442,7 +445,7 @@ class MainWindow(QMainWindow):
             tuple(skull.axes), tuple(skull.rotation_deg), tuple(skull.translation_mm),
             skull.visible, skull.opacity, skull.approximate, skull.scale,
             repr(skull.openings), repr(skull.landmarks_mm), repr(skull.reference_info))
-        return probe_key, repr(frame), skull_key, selected, frozenset(pending), calibration
+        return probe_key, repr(frame), skull_key, selected, frozenset(pending), calibration, tuple(hardware)
 
     def _refresh_history_actions(self):
         if hasattr(self, "undo_action"):
@@ -484,9 +487,10 @@ class MainWindow(QMainWindow):
         self._restoring_history = True
         try:
             (self.probes, self.frame, self.skull, self.current_probe_id,
-             self.surface_pending_probes, self.calibration_source) = self._copy_history_state(
+             self.surface_pending_probes, self.calibration_source, self.hardware) = self._copy_history_state(
                  self._history[index][1])
             self._history_index = index
+            self.slices.outline.set_hardware(self.hardware, self.frame)
             self.render_skull(self.skull)
             self.sync_skull_controls()
             self.refresh_probe_selector()
@@ -802,6 +806,7 @@ class MainWindow(QMainWindow):
         self.regions_button.setEnabled(self.atlas is not None and not self.busy)
         self.mask_opacity.setEnabled(self.atlas is not None and not self.busy)
         self.skull_action.setEnabled(self.frame is not None and not self.busy)
+        self.hardware_action.setEnabled(self.frame is not None and not self.busy)
         self.craniotomy_action.setEnabled(self.skull is not None and self.frame is not None and not self.busy)
         self.skull_check.setEnabled(self.frame is not None and not self.busy)
         self.skull_check.setToolTip((
@@ -925,6 +930,7 @@ class MainWindow(QMainWindow):
         if plan:
             self.probes = plan.probes
             self.skull = automatic_skull if plan.use_default_skull else plan.skull
+            self.hardware = plan.hardware
             self.surface_pending_probes.clear()
             self.current_probe_id = plan.selected_probe_id
             self.save_path = self.pending_path
@@ -932,6 +938,8 @@ class MainWindow(QMainWindow):
             self.save_path = None
             if not same_atlas:
                 self.skull = automatic_skull
+                self.hardware = []
+        self.slices.outline.set_hardware(self.hardware, self.frame)
         self.render_skull(self.skull)
         self.sync_skull_controls()
         self.place_pending_probes_on_surface()
@@ -1024,6 +1032,17 @@ class MainWindow(QMainWindow):
         self.recompute()
         self.setWindowModified(True)
         self.statusBar().showMessage("Atlas alignment applied · Save & Update to retain it")
+
+    @guarded
+    def edit_hardware(self, checked=False):
+        dialog = HardwareDialog(self.hardware, self)
+        if dialog.exec() == QDialog.Accepted:
+            placements = dialog.placements()
+            if placements != self.hardware:
+                self.slices.outline.set_hardware(placements, self.frame)
+                self.hardware = placements
+                self.setWindowModified(True)
+        dialog.deleteLater()
 
     def render_skull(self, skull, *, fit=False):
         # Imported source arrays are not edited in place. Keep their owner alive
@@ -1486,7 +1505,7 @@ class MainWindow(QMainWindow):
                     return False
         self.save_path = save_planning_bundle(path,
             Plan.from_instances(self.atlas, self.frame, self.probes, self.current_probe_id,
-                                skull=self.skull), self.atlas, self.rows)
+                                skull=self.skull, hardware=self.hardware), self.atlas, self.rows)
         self.setWindowModified(False)
         self.statusBar().showMessage(f"Saved planning bundle · {planning_bundle_directory(self.save_path)}")
         manifest = json.loads((self.save_path.parent / "bundle_manifest.json").read_text(encoding="utf-8"))

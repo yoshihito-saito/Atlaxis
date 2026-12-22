@@ -8,6 +8,7 @@ from probe_planner.implant.pose import ImplantPose
 from probe_planner.implant.instance import ProbeInstance
 from probe_planner.implant.skull import Skull
 from probe_planner.implant.drive import DriveMount
+from probe_planner.implant.hardware import HardwarePlacement
 from probe_planner.probes.importers import geometry_from_dict
 from probe_planner.probes.model import ChannelMap, ProbeGeometry
 
@@ -29,6 +30,7 @@ class Plan:
     use_default_skull: bool = False
     drive: DriveMount | None = None
     probe_visible: bool = True
+    hardware: list[HardwarePlacement] = field(default_factory=list)
 
     @property
     def probes(self):
@@ -37,12 +39,12 @@ class Plan:
                 *self.additional_probes]
 
     @classmethod
-    def from_instances(cls, atlas, coordinates, probes, selected_probe_id, *, skull=None):
+    def from_instances(cls, atlas, coordinates, probes, selected_probe_id, *, skull=None, hardware=()):
         first, *remaining = probes
         return cls(atlas.name, atlas.version, coordinates, first.geometry,
                    first.channel_map, first.pose, remaining, first.id,
                    first.selected_shank_id, selected_probe_id, skull, False,
-                   first.drive, first.visible)
+                   first.drive, first.visible, list(hardware))
 
 
 def save_plan(path: Path, plan: Plan):
@@ -64,6 +66,9 @@ def save_plan(path: Path, plan: Plan):
                     "visible": probe.visible,
                     "drive": asdict(probe.drive) if probe.drive else None} for probe in probes],
     }
+    if plan.hardware:
+        payload["version"] = 6
+        payload["hardware"] = [asdict(item) for item in plan.hardware]
     # Replace only after the complete JSON has been serialized and written.
     import os
     import tempfile
@@ -80,8 +85,8 @@ def save_plan(path: Path, plan: Plan):
 
 def load_plan(path: Path) -> Plan:
     data = json.loads(path.read_text(encoding="utf-8"))
-    if data["version"] not in (1, 2, 3, 4, 5) or not data["probes"]:
-        raise ValueError("Expected a version 1–5 project containing at least one probe.")
+    if data["version"] not in (1, 2, 3, 4, 5, 6) or not data["probes"]:
+        raise ValueError("Expected a version 1–6 project containing at least one probe.")
     probes = [ProbeInstance(probe["id"], geometry_from_dict(probe["geometry"]),
                             ChannelMap(**probe["channel_map"]), ImplantPose(**probe["pose"]),
                             probe.get("selected_shank_id"),
@@ -96,7 +101,8 @@ def load_plan(path: Path) -> Plan:
                 AtlasCoordinates(**data["coordinates"]), first.geometry, first.channel_map,
                 first.pose, remaining, first.id, first.selected_shank_id, selected,
                 Skull.from_dict(data["skull"]) if data.get("skull") is not None else None,
-                "skull" not in data, first.drive, first.visible)
+                "skull" not in data, first.drive, first.visible,
+                [HardwarePlacement(**item) for item in data.get("hardware", [])])
 
 
 def export_contacts(path: Path, rows):

@@ -8,6 +8,7 @@ from probe_planner.rendering.regions import default_hidden_regions, label_surfac
 from probe_planner.rendering.skull_shader import SkullCutoutShader
 from probe_planner.rendering.skull_walls import craniotomy_walls
 from probe_planner.implant.drive import drive_surfaces
+from probe_planner.implant.hardware import hardware_mesh
 
 
 def load_display_mesh(path, progress, *, atlas=None):
@@ -45,6 +46,7 @@ class Scene:
         self.plotter = plotter
         self.probe_actors = {}
         self.drive_actors = {}
+        self.hardware_actors = []
         self.drive_signatures = {}
         self.region_actor = None
         self.brain_outline_actor = None
@@ -76,6 +78,23 @@ class Scene:
         for actor in (self.brain_outline_actor, self.region_actor):
             if actor is not None:
                 actor.user_matrix = self.atlas_display_matrix
+        for placement, actor in self.hardware_actors:
+            actor.visibility = frame is not None
+            if frame is not None:
+                actor.user_matrix = placement.display_matrix(frame)
+
+    def set_hardware(self, placements, frame):
+        meshes = [hardware_mesh(item.model) for item in placements]
+        for _, actor in self.hardware_actors:
+            self.plotter.remove_actor(actor, render=False)
+        self.hardware_actors.clear()
+        for index, (placement, mesh) in enumerate(zip(placements, meshes)):
+            actor = self.plotter.add_mesh(mesh, name=f"implant-hardware-{index}", color="#91bec5", opacity=0.55,
+                                          reset_camera=False, render=False)
+            self.hardware_actors.append((placement, actor))
+        self.set_atlas_frame(frame)
+        self.plotter.reset_camera_clipping_range()
+        self.plotter.render()
 
     @staticmethod
     def probe_display_matrix(probe, frame):
