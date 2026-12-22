@@ -48,3 +48,11 @@ One offscreen source check used the catalog single-shank NP2 probe, selected
 each fixed holder in the microdrive dialog, attached it, and rendered its CAD
 surface in the probe scene. Both passed. The headcap menu retains the three
 headcaps. Schema 7 records fixed holders on their probe instances.
+
+The intermediate local 0.3.4 installation and its five mesh hashes were
+verified. The 0.3.5 Windows installer was built, but installation was
+deferred because the running 0.3.4 window contains unsaved changes.
+Both jobs in [build 51130663468](https://github.com/yoshihito-saito/Atlaxis/actions/runs/51130663468)
+succeeded for commit `47e29a0`. The two installers and matching source ZIP
+were verified and [v0.3.5](https://github.com/yoshihito-saito/Atlaxis/releases/tag/v0.3.5)
+was published as Latest. Packaged 0.3.5 GUI operation remains unverified.
