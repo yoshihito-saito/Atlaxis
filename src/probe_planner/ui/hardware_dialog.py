@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (
     QAbstractItemView, QTableWidget, QTableWidgetItem, QVBoxLayout,
 )
 
-from probe_planner.implant.hardware import HardwarePlacement, MODELS
+from probe_planner.implant.hardware import HEADCAPS, HardwarePlacement, MODELS
 from .skull_dialog import number
 
 
@@ -26,7 +26,7 @@ class HardwareDialog(QDialog):
         layout.addWidget(self.table)
         controls = QHBoxLayout()
         self.models = QComboBox()
-        for key, label in MODELS.items():
+        for key, label in HEADCAPS.items():
             self.models.addItem(label, key)
         controls.addWidget(self.models)
         add = QPushButton("Add")

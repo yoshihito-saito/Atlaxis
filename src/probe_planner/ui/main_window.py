@@ -53,7 +53,7 @@ from .probe_selection import ProbeSelector, FavoriteProbesDialog
 from .skull_dialog import SkullDialog, CraniotomyDialog
 from .drive_dialog import DriveDialog
 from .hardware_dialog import HardwareDialog
-from probe_planner.implant.drive import MODELS, updated_mount_pose
+from probe_planner.implant.drive import DriveMount, MODELS, updated_mount_pose
 from probe_planner.probes.mounting import is_acute_package, with_package_base
 from .style import STYLE, question, probe_visibility_icon
 
@@ -261,7 +261,7 @@ class MainWindow(QMainWindow):
         self.headstage_label = QLabel("Headstage")
         headstage_form.addRow(self.headstage_label, self.headstage_selector)
         page_layout.addWidget(self.headstage_row)
-        self.drive_button = QPushButton("Microdrive…")
+        self.drive_button = QPushButton("Microdrive / holder…")
         self.drive_button.clicked.connect(self.edit_drive)
         page_layout.addWidget(self.drive_button)
         self.drive_travel_row = QWidget()
@@ -677,7 +677,7 @@ class MainWindow(QMainWindow):
 
     def refresh_pose_controls(self):
         probe = self.selected_probe
-        mount = probe.drive if probe else None
+        mount = probe.drive if probe and isinstance(probe.drive, DriveMount) else None
         self.drive_travel.blockSignals(True)
         self.drive_travel_slider.blockSignals(True)
         maximum = MODELS[mount.model_id].travel_mm if mount else 0
@@ -824,7 +824,7 @@ class MainWindow(QMainWindow):
         self.drive_button.setEnabled(self.selected_probe is not None and not self.busy
                                      and (not acute or self.selected_probe.drive is not None))
         self.drive_button.setToolTip("Microdrive mounting is for chronic probe packages." if acute else "")
-        self.drive_travel_row.setVisible(self.selected_probe is not None and self.selected_probe.drive is not None)
+        self.drive_travel_row.setVisible(self.selected_probe is not None and isinstance(self.selected_probe.drive, DriveMount))
         self.drive_travel_row.setEnabled(not self.busy)
         self.headstage_row.setEnabled(not self.busy)
         self.probe_page.setVisible(self.selected_probe is not None)
@@ -1126,7 +1126,7 @@ class MainWindow(QMainWindow):
     @guarded
     def update_drive_travel(self, value):
         probe = self.selected_probe
-        if probe is None or probe.drive is None or self.busy:
+        if probe is None or not isinstance(probe.drive, DriveMount) or self.busy:
             return
         mount = replace(probe.drive, travel_mm=value)
         probe.pose = updated_mount_pose(probe.geometry, probe.pose, probe.drive, mount)

@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 
 from probe_planner.implant.pose import ImplantPose
-from probe_planner.implant.drive import DriveMount
+from probe_planner.implant.drive import DriveMount, FixedHolderMount
 from probe_planner.probes.model import ProbeGeometry, ChannelMap
 from probe_planner.probes.mounting import with_package_base
 
@@ -13,7 +13,7 @@ class ProbeInstance:
     channel_map: ChannelMap
     pose: ImplantPose = field(default_factory=ImplantPose)
     selected_shank_id: int | None = None
-    drive: DriveMount | None = None
+    drive: DriveMount | FixedHolderMount | None = None
     visible: bool = True
 
     def __post_init__(self):

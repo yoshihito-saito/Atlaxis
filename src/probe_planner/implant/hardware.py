@@ -9,13 +9,16 @@ import pyvista as pv
 from scipy.spatial.transform import Rotation
 
 
-MODELS = {
+FIXED_HOLDERS = {
     "np2_holder_resin": "NP2 fixed holder (resin)",
     "np2_holder_metal": "NP2 fixed holder (metal)",
+}
+HEADCAPS = {
     "mouse_headcap_folding": "Mouse headcap (folding)",
     "mouse_headcap_hinged": "Mouse headcap (pin hinge)",
     "rat_headcap_open": "Rat headcap (open top)",
 }
+MODELS = {**FIXED_HOLDERS, **HEADCAPS}
 
 
 @dataclass(frozen=True)

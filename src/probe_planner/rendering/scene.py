@@ -1,3 +1,5 @@
+from dataclasses import astuple
+
 import numpy as np
 import pyvista as pv
 from vtkmodules.vtkRenderingOpenGL2 import vtkOpenGLPolyDataMapper
@@ -236,9 +238,7 @@ class Scene:
             mount = probe.drive
             if mount is None:
                 continue
-            key = (id(probe.geometry), mount.model_id, tuple(mount.attachment_um), mount.mount_height_mm,
-                   mount.travel_mm, mount.body_height_mm, mount.raised_lower_mm, mount.body_gap_mm,
-                   mount.lateral_offset_mm)
+            key = (id(probe.geometry), astuple(mount))
             if key != self.drive_signatures.get(probe.id):
                 for actor in self.drive_actors.get(probe.id, []):
                     self.plotter.remove_actor(actor, render=False)

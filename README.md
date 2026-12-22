@@ -13,12 +13,12 @@ Plan probe placement in a 3D rat or mouse brain atlas, select Neuropixels record
 
 1. **Load atlas** — Choose a rat or mouse atlas and check the Bregma origin. Atlaxis prefers a local copy and downloads missing supported atlases from [BrainGlobe](https://github.com/brainglobe/brainglobe-atlasapi). Saved plans retain their atlas version and calibration.
 2. **+ Probe** — Choose a probe or import a custom JSON or CellExplorer MAT file. Verify the channel map against your probe, headstage, adapter and acquisition setup before recording. [Probe library and wiring](probes/README.md)
-3. **Position the probe** — Set position, tilt and insertion depth. For a chronic probe, use **Microdrive… → Attach to probe** to model drive travel.
+3. **Position the probe** — Set position, tilt and insertion depth. Open **Microdrive / holder…**, select a drive or an NP2 fixed holder (resin or metal), then click **Attach to probe**. Fixed holders follow the NP2 probe pose.
 4. **Save & Update** — Save the plan and its exports. Reopen `atlaxis/plan.json` to edit, or use **Save As Different Plan** to keep a separate copy.
 
 ![Probe placement in CA1](docs/images/ca1-overview.jpg)
 
-- **Holders and headcaps** — Open **Settings → Implant hardware…**, choose a model and click **Add**. Set its position in mm relative to Bregma and its rotation in degrees. Each holder or headcap can be positioned independently and saved with the plan.
+- **Headcaps** — Open **Settings → Implant hardware…**, choose a mouse or rat headcap and click **Add**. Set its position in mm relative to Bregma and its rotation in degrees.
 - **Skull and craniotomy** — Enable **Skull (CT ref.)** to show the reference skull. Use **Make craniotomy** to draw openings. ML is left-positive in this editor. The skull gives an approximate fit.
 - **Older plans** — If a legacy atlas is missing, restore its original data folder. To apply the current alignment preset deliberately, choose **Settings → Use atlas alignment preset**, then **Save & Update**.
 

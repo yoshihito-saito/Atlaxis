@@ -5,6 +5,30 @@ from dataclasses import dataclass, replace
 import numpy as np
 import pyvista as pv
 
+from .hardware import FIXED_HOLDERS, hardware_mesh
+
+
+@dataclass(frozen=True)
+class FixedHolderMount:
+    model_id: str
+
+    def __post_init__(self):
+        if self.model_id not in FIXED_HOLDERS:
+            raise ValueError("Unknown NP2 fixed holder.")
+
+    def surface(self, geometry):
+        # The reference CAD places the package back face at Y=-1.55 and
+        # its illustrative lower edge at Z=1.20. CAD X=+1.75 is the
+        # lower-left corner viewed from the probe side. The mesh export
+        # centers the assembly footprint at CAD X=.20 and the Y below.
+        center_y = .095 if self.model_id == "np2_holder_resin" else -.020
+        datum = (-1.55 - center_y, 1.75 - .20, -1.20)
+        mesh = hardware_mesh(self.model_id).copy()
+        ap, ml, dv = (mesh.points - datum).T
+        sign = geometry.y_to_base
+        mesh.points = np.column_stack((-ml, -dv * sign, ap * sign)) * 1000 + default_attachment_um(geometry)
+        return mesh
+
 
 @dataclass(frozen=True)
 class DriveModel:
@@ -131,7 +155,7 @@ def updated_mount_pose(geometry, pose, previous, mount, *, align_base=False):
     """Move assembly offsets, attachment adjustments and travel coherently."""
     from probe_planner.atlas.coordinates import probe_to_stereotaxic_matrix
 
-    if mount is None:
+    if mount is None or isinstance(mount, FixedHolderMount):
         return pose
     same_model = previous is not None and previous.model_id == mount.model_id
     signs = np.array([1, geometry.y_to_base, geometry.y_to_base])
@@ -194,6 +218,8 @@ def drive_surfaces(geometry, mount):
     Carriages with a specified thickness have an independent cuboid volume;
     otherwise only their mounting face is represented.
     """
+    if isinstance(mount, FixedHolderMount):
+        return [(mount.surface(geometry), "holder")]
     model = MODELS[mount.model_id]
     width, height = model.arm_width_mm, model.arm_height_mm
     h = mount.mount_height_mm

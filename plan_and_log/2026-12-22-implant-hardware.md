@@ -33,3 +33,18 @@ planning models alongside the atlas, skull and probes.
 
 Publish the same source on main and tag v0.3.4. Build the Windows x64 and
 macOS arm64 release assets from the tag and verify the matching source archive.
+
+## Probe attachment revision
+
+The user requested that the NP holders share the microdrive selector. Supersede
+the tagged 0.3.4 build before publishing a release.
+
+1. Attach either fixed holder to the selected NP2 probe with the existing
+   mount lifecycle and the CAD package datum; retain independent headcaps.
+2. Persist probe ownership and preserve the positions of older free-standing holders.
+3. Check the selector/attachment path, rebuild and install 0.3.5, and publish its tagged build.
+
+One offscreen source check used the catalog single-shank NP2 probe, selected
+each fixed holder in the microdrive dialog, attached it, and rendered its CAD
+surface in the probe scene. Both passed. The headcap menu retains the three
+headcaps. Schema 7 records fixed holders on their probe instances.

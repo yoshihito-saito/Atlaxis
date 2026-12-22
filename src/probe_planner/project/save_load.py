@@ -7,8 +7,8 @@ from probe_planner.atlas.coordinates import AtlasCoordinates
 from probe_planner.implant.pose import ImplantPose
 from probe_planner.implant.instance import ProbeInstance
 from probe_planner.implant.skull import Skull
-from probe_planner.implant.drive import DriveMount
-from probe_planner.implant.hardware import HardwarePlacement
+from probe_planner.implant.drive import DriveMount, FixedHolderMount
+from probe_planner.implant.hardware import FIXED_HOLDERS, HardwarePlacement
 from probe_planner.probes.importers import geometry_from_dict
 from probe_planner.probes.model import ChannelMap, ProbeGeometry
 
@@ -28,7 +28,7 @@ class Plan:
     skull: Skull | None = None
     # Legacy plans had no skull field. An explicit null in newer plans means removed.
     use_default_skull: bool = False
-    drive: DriveMount | None = None
+    drive: DriveMount | FixedHolderMount | None = None
     probe_visible: bool = True
     hardware: list[HardwarePlacement] = field(default_factory=list)
 
@@ -69,6 +69,8 @@ def save_plan(path: Path, plan: Plan):
     if plan.hardware:
         payload["version"] = 6
         payload["hardware"] = [asdict(item) for item in plan.hardware]
+    if any(isinstance(probe.drive, FixedHolderMount) for probe in probes):
+        payload["version"] = 7
     # Replace only after the complete JSON has been serialized and written.
     import os
     import tempfile
@@ -85,12 +87,17 @@ def save_plan(path: Path, plan: Plan):
 
 def load_plan(path: Path) -> Plan:
     data = json.loads(path.read_text(encoding="utf-8"))
-    if data["version"] not in (1, 2, 3, 4, 5, 6) or not data["probes"]:
-        raise ValueError("Expected a version 1–6 project containing at least one probe.")
+    if data["version"] not in (1, 2, 3, 4, 5, 6, 7) or not data["probes"]:
+        raise ValueError("Expected a version 1–7 project containing at least one probe.")
+
+    def read_mount(spec):
+        if spec is None:
+            return None
+        return FixedHolderMount(**spec) if spec["model_id"] in FIXED_HOLDERS else DriveMount(**spec)
     probes = [ProbeInstance(probe["id"], geometry_from_dict(probe["geometry"]),
                             ChannelMap(**probe["channel_map"]), ImplantPose(**probe["pose"]),
                             probe.get("selected_shank_id"),
-                            DriveMount(**probe["drive"]) if probe.get("drive") else None,
+                            read_mount(probe.get("drive")),
                             probe.get("visible", True)) for probe in data["probes"]]
     ids = [probe.id for probe in probes]
     selected = data.get("selected_probe_id", probes[0].id)
