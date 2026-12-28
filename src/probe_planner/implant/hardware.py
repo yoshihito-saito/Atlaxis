@@ -16,6 +16,9 @@ FIXED_HOLDERS = {
 HEADCAPS = {
     "mouse_headcap_folding": "Mouse headcap (folding)",
     "mouse_headcap_hinged": "Mouse headcap (pin hinge)",
+    # The v15 meshes share the original mouse datum so the same pose preserves the rear edge.
+    "mouse_headcap_folding_v15": "Mouse v15 (folding)",
+    "mouse_headcap_hinged_v15": "Mouse v15 (pin hinge)",
     "rat_headcap_open": "Rat headcap (open top)",
 }
 MODELS = {**FIXED_HOLDERS, **HEADCAPS}
@@ -26,10 +29,13 @@ class HardwarePlacement:
     model: str
     position_mm: tuple[float, float, float] = (0., 0., 0.)
     rotation_deg: tuple[float, float, float] = (0., 0., 0.)
+    visible: bool = True
 
     def __post_init__(self):
         if self.model not in MODELS:
             raise ValueError(f"Unknown implant hardware model: {self.model}")
+        if type(self.visible) is not bool:
+            raise ValueError("Hardware visibility must be boolean.")
         for name in ("position_mm", "rotation_deg"):
             vector = np.asarray(getattr(self, name), dtype=float)
             if vector.shape != (3,) or not np.isfinite(vector).all():

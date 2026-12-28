@@ -1036,13 +1036,16 @@ class MainWindow(QMainWindow):
     @guarded
     def edit_hardware(self, checked=False):
         dialog = HardwareDialog(self.hardware, self)
-        if dialog.exec() == QDialog.Accepted:
-            placements = dialog.placements()
-            if placements != self.hardware:
-                self.slices.outline.set_hardware(placements, self.frame)
-                self.hardware = placements
-                self.setWindowModified(True)
-        dialog.deleteLater()
+        dialog.preview.connect(lambda placements: self.slices.outline.set_hardware(placements, self.frame))
+        try:
+            if dialog.exec() == QDialog.Accepted:
+                placements = dialog.placements()
+                if placements != self.hardware:
+                    self.hardware = placements
+                    self.setWindowModified(True)
+        finally:
+            self.slices.outline.set_hardware(self.hardware, self.frame)
+            dialog.deleteLater()
 
     def render_skull(self, skull, *, fit=False):
         # Imported source arrays are not edited in place. Keep their owner alive

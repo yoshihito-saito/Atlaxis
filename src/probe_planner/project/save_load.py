@@ -68,9 +68,16 @@ def save_plan(path: Path, plan: Plan):
     }
     if plan.hardware:
         payload["version"] = 6
-        payload["hardware"] = [asdict(item) for item in plan.hardware]
+        payload["hardware"] = []
+        for item in plan.hardware:
+            entry = asdict(item)
+            if item.visible:
+                del entry["visible"]  # Keep all-visible plans readable by earlier versions.
+            payload["hardware"].append(entry)
     if any(isinstance(probe.drive, FixedHolderMount) for probe in probes):
         payload["version"] = 7
+    if any(not item.visible for item in plan.hardware):
+        payload["version"] = 8
     # Replace only after the complete JSON has been serialized and written.
     import os
     import tempfile
@@ -87,8 +94,8 @@ def save_plan(path: Path, plan: Plan):
 
 def load_plan(path: Path) -> Plan:
     data = json.loads(path.read_text(encoding="utf-8"))
-    if data["version"] not in (1, 2, 3, 4, 5, 6, 7) or not data["probes"]:
-        raise ValueError("Expected a version 1–7 project containing at least one probe.")
+    if data["version"] not in (1, 2, 3, 4, 5, 6, 7, 8) or not data["probes"]:
+        raise ValueError("Expected a version 1–8 project containing at least one probe.")
 
     def read_mount(spec):
         if spec is None:

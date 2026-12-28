@@ -81,19 +81,24 @@ class Scene:
             if actor is not None:
                 actor.user_matrix = self.atlas_display_matrix
         for placement, actor in self.hardware_actors:
-            actor.visibility = frame is not None
+            actor.visibility = frame is not None and placement.visible
             if frame is not None:
                 actor.user_matrix = placement.display_matrix(frame)
 
     def set_hardware(self, placements, frame):
         meshes = [hardware_mesh(item.model) for item in placements]
-        for _, actor in self.hardware_actors:
-            self.plotter.remove_actor(actor, render=False)
-        self.hardware_actors.clear()
+        previous = self.hardware_actors
+        updated = []
         for index, (placement, mesh) in enumerate(zip(placements, meshes)):
-            actor = self.plotter.add_mesh(mesh, name=f"implant-hardware-{index}", color="#91bec5", opacity=0.55,
-                                          reset_camera=False, render=False)
-            self.hardware_actors.append((placement, actor))
+            if index < len(previous) and previous[index][0].model == placement.model:
+                actor = previous[index][1]
+            else:
+                actor = self.plotter.add_mesh(mesh, name=f"implant-hardware-{index}", color="#91bec5", opacity=0.55,
+                                              reset_camera=False, render=False)
+            updated.append((placement, actor))
+        for _, actor in previous[len(updated):]:
+            self.plotter.remove_actor(actor, render=False)
+        self.hardware_actors = updated
         self.set_atlas_frame(frame)
         self.plotter.reset_camera_clipping_range()
         self.plotter.render()

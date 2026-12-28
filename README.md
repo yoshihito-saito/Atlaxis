@@ -18,7 +18,7 @@ Plan probe placement in a 3D rat or mouse brain atlas, select Neuropixels record
 
 ![Probe placement in CA1](docs/images/ca1-overview.jpg)
 
-- **Headcaps** — Open **Settings → Implant hardware…**, choose a mouse or rat headcap and click **Add**. Set its position in mm relative to Bregma and its rotation in degrees.
+- **Headcaps** — Open **Settings → Implant hardware…** to add or edit a headcap. Change its position (mm) or rotation (degrees) to preview it in 3D. Uncheck its name to hide it and keep its placement. **OK** keeps the edits and **Cancel** restores the previous view.
 - **Skull and craniotomy** — Enable **Skull (CT ref.)** to show the reference skull. Use **Make craniotomy** to draw openings. ML is left-positive in this editor. The skull gives an approximate fit.
 - **Older plans** — If a legacy atlas is missing, restore its original data folder. To apply the current alignment preset deliberately, choose **Settings → Use atlas alignment preset**, then **Save & Update**.
 

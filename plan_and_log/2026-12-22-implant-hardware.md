@@ -56,3 +56,49 @@ Both jobs in [build 51130663468](https://github.com/yoshihito-saito/Atlaxis/acti
 succeeded for commit `47e29a0`. The two installers and matching source ZIP
 were verified and [v0.3.5](https://github.com/yoshihito-saito/Atlaxis/releases/tag/v0.3.5)
 was published as Latest. Packaged 0.3.5 GUI operation remains unverified.
+
+## Edit placed hardware
+
+1. Preview pose edits and per-model visibility changes in the existing hardware dialog.
+2. Commit edits together on OK, restore on Cancel, and save hidden placements.
+3. Check the edit, hide and restore path with two instances of the same headcap.
+
+The existing pose table now previews edits and checkbox changes independently
+for each row. Only plans with hidden hardware need schema 8. One offscreen
+Qt/VTK check edited and hid the second of two identical headcaps, saved and
+reopened the plan, and showed it again at its edited pose. It also loaded
+all-visible placements without a visibility field. Reviewed the scoped diff.
+After the user closed Atlaxis, the Windows installer in `dist/release-v0.3.6/`
+upgraded this PC from 0.3.4 to 0.3.6 (exit 0). Verified the installed version,
+executable and five hardware mesh hashes, and the configured data folder.
+
+## Local v15 headcaps
+
+Goal: add v15 folding and pin-hinge mouse headcaps to the installed chooser while preserving all existing choices, stored poses and plans.
+
+1. Generate two closed recording assemblies in mm, retaining the v14 registration origin for direct comparison.
+2. Add separate model IDs and VTP assets to the existing hardware catalog. Keep existing IDs and plan schemas unchanged.
+3. Exercise the new choices and stage a local Windows application build.
+4. Update this PC through the per-user installer, leaving saved data intact. No release or push.
+
+Added two distinct v15 assets and chooser entries. The closed assemblies use the
+recording cover and the v14 coordinate frame. Existing model IDs and pose handling
+are unchanged. The offscreen Qt chooser added both models and loaded the folding
+mesh (17,762 points and 35,536 cells) and the pin hinge mesh (19,607 points and
+39,242 cells). Both original mouse choices remain available.
+
+Built the local 0.3.6 package under dist/local-v15 to keep the release artifacts
+separate and shorten build paths. After the user saved and closed Atlaxis, the
+per-user installer exited with code 0. The installed executable matched the
+staged build and all seven installed VTP hashes matched the source assets.
+
+No saved plans were edited. No live GUI round trip with a saved plan, physical fit
+test or broad test suite was run. A plan using the new IDs needs a build with the
+v15 catalog and meshes.
+
+## Publish 0.3.6
+
+1. Include live hardware editing, per-placement visibility and both v15 meshes
+   in the release commit. All seven source meshes matched the local installation.
+2. Push main and the annotated tag, then run the desktop workflow on the tag.
+3. Verify the downloaded artifacts and tagged sources before publishing Latest.
