@@ -102,3 +102,11 @@ v15 catalog and meshes.
    in the release commit. All seven source meshes matched the local installation.
 2. Push main and the annotated tag, then run the desktop workflow on the tag.
 3. Verify the downloaded artifacts and tagged sources before publishing Latest.
+
+Pushed commit `03b8b8f` and annotated tag `v0.3.6`. Both jobs in
+[desktop build 52344234395](https://github.com/yoshihito-saito/Atlaxis/actions/runs/52344234395)
+succeeded. Source versions and tag commit matched. The Windows source archive
+used CRLF for the two v15 VTP XML files; normalizing line endings reproduced
+the tagged blobs exactly. Verified both artifact digests and all three uploaded
+asset sizes and SHA-256 hashes. GitHub confirmed
+[v0.3.6](https://github.com/yoshihito-saito/Atlaxis/releases/tag/v0.3.6) as Latest.
